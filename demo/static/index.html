@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FaRL-CMRGNet Facial Expression Recognition - Occlusion-Robust AI-powered emotion detection">
+    <title>FaRL-CMRGNet | Facial Expression Recognition</title>
+    <link rel="stylesheet" href="style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-container">
+                <div class="logo-icon">🧠</div>
+                <div>
+                    <h2 class="logo-text">FaRL-CMRGNet</h2>
+                    <p class="logo-subtitle">Expression AI</p>
+                </div>
+            </div>
+            <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item active" data-view="home" aria-label="Home">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Home</span>
+            </button>
+            <button class="nav-item" data-view="live" aria-label="Live Mode">
+                <span class="nav-icon">📹</span>
+                <span class="nav-label">Live Camera</span>
+            </button>
+            <button class="nav-item" data-view="upload" aria-label="Upload Video">
+                <span class="nav-icon">🎬</span>
+                <span class="nav-label">Video Upload</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <select id="model-select" class="sidebar-model-select" aria-label="Select Checkpoint"></select>
+            <button class="theme-toggle-btn" id="theme-toggle" aria-label="Toggle Theme">
+                <span id="theme-icon">🌙</span>
+            </button>
+            <p class="sidebar-badge" id="sidebar-badge">90.97% RAF-DB | 71.75% FED-RO</p>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1 class="page-title">Facial Expression Recognition</h1>
+                <p class="page-subtitle">Occlusion-robust emotion detection with 68-point landmarks, reliability gating &amp; attention maps</p>
+            </div>
+        </header>
+
+        <!-- Views Container -->
+        <div class="views-container">
+            <!-- Home View: Image Upload -->
+            <section class="view active" id="view-home">
+                <!-- Upload Card -->
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2 class="card-title">📸 Image Analysis</h2>
+                        <p class="card-description">Upload an image to detect facial expressions</p>
+                    </div>
+
+                    <div class="drop-zone" id="drop-zone">
+                        <div class="drop-zone-content">
+                            <svg class="drop-zone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <span class="drop-zone-text">Drag &amp; drop your image here</span>
+                            <span class="drop-zone-hint">or click to browse</span>
+                        </div>
+                        <input type="file" id="file-input" class="drop-zone-input" accept="image/*">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Live View: Web Camera -->
+            <section class="view" id="view-live">
+                <div class="glass-card live-card">
+                    <div class="card-header">
+                        <h2 class="card-title">📹 Live Camera Stream</h2>
+                        <p class="card-description">Real-time emotion detection from your webcam</p>
+                    </div>
+
+                    <div class="camera-container">
+                        <div class="video-wrapper">
+                            <video id="video" autoplay playsinline></video>
+                            <canvas id="overlay-canvas"></canvas>
+                        </div>
+                        <canvas id="canvas" style="display: none;"></canvas>
+
+                        <div class="camera-controls">
+                            <button id="btn-start-camera" class="btn btn-secondary" title="Start camera feed">
+                                <span>▶️</span> Start Camera
+                            </button>
+                            <button id="btn-capture" class="btn btn-success" style="display: none;"
+                                title="Capture frame and analyze">
+                                <span>📸</span> Capture
+                            </button>
+                            <button id="btn-live-mode" class="btn btn-live" style="display: none;"
+                                title="Enable continuous analysis">
+                                <span class="live-indicator"></span> Live Mode
+                            </button>
+                            <button id="btn-stop-camera" class="btn btn-danger" style="display: none;"
+                                title="Stop camera">
+                                <span>⏹️</span> Stop
+                            </button>
+                        </div>
+
+                        <div class="live-status" id="live-status"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Upload View: Video Processing -->
+            <section class="view" id="view-upload">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2 class="card-title">🎬 Video Analysis</h2>
+                        <p class="card-description">Upload a video to analyze facial expressions frame-by-frame</p>
+                    </div>
+
+                    <div class="drop-zone" id="video-drop-zone">
+                        <div class="drop-zone-content">
+                            <svg class="drop-zone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M23 7l-7 5 7 5V7z"></path>
+                                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                            </svg>
+                            <span class="drop-zone-text">Drag &amp; drop your video here</span>
+                            <span class="drop-zone-hint">MP4 format recommended</span>
+                        </div>
+                        <input type="file" id="video-input" class="drop-zone-input" accept="video/mp4,video/*">
+                    </div>
+
+                    <!-- Processing Progress -->
+                    <div id="video-progress" class="video-progress" style="display: none;">
+                        <div class="progress-container">
+                            <div class="progress-bar-wrapper">
+                                <div class="progress-bar" id="video-progress-fill"></div>
+                            </div>
+                            <p id="video-progress-text" class="progress-text">Processing video...</p>
+                        </div>
+                    </div>
+
+                    <!-- Results -->
+                    <div id="video-result" class="video-result" style="display: none;">
+                        <div class="result-video-section">
+                            <h3 class="section-title">📽️ Processed Video</h3>
+                            <video id="result-video" controls class="result-video-player"></video>
+
+                            <div class="video-actions">
+                                <a id="video-download-link" class="btn btn-primary" download>
+                                    <span>⬇️</span> Download Video
+                                </a>
+                                <button id="btn-download-csv" class="btn btn-secondary">
+                                    <span>📊</span> Download CSV
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="result-stats-section">
+                            <h3 class="section-title">📈 Emotion Distribution</h3>
+                            <div id="video-summary-content" class="emotion-distribution"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Results Container (Dynamic) -->
+        <div class="results-container" id="results-container" style="display: none;">
+        </div>
+
+        <!-- Template for a single face result -->
+        <template id="face-result-template">
+            <div class="glass-card results-card">
+                <h3 class="face-title" style="margin-top: 0; margin-bottom: 1.5rem; color: var(--text-primary); font-size: 1.25rem;">Face <span class="face-id-placeholder"></span></h3>
+                <div class="results-grid">
+                    <!-- Original Image -->
+                    <div class="result-column">
+                        <div class="result-image-box">
+                            <span class="result-label">Original</span>
+                            <img class="result-image orig-img-placeholder" alt="Original">
+                        </div>
+                    </div>
+
+                    <!-- Analysis -->
+                    <div class="result-column analysis-column">
+                        <div class="result-image-box">
+                            <span class="result-label">Landmarks</span>
+                            <img class="result-image cropped-img-placeholder" alt="Landmarks">
+                        </div>
+                        <div class="result-image-box">
+                            <span class="result-label">
+                                Attention Map
+                            </span>
+                            <img class="result-image gradcam-img-placeholder" alt="Attention Map">
+                        </div>
+                    </div>
+
+                    <!-- Prediction -->
+                    <div class="result-column prediction-column">
+                        <div class="prediction-box">
+                            <div class="prediction-emotion">
+                                <span class="emotion-label">Detected Emotion</span>
+                                <span class="emotion-value pred-class-placeholder">--</span>
+                            </div>
+                            <p class="inference-time latency-text-placeholder">Inference time: -- ms</p>
+                            <p class="head-pose-info head-pose-text-placeholder" style="display: none;"></p>
+
+                            <div class="probabilities-container progress-bars-placeholder"></div>
+                            <button class="btn btn-primary btn-full btn-download-face">
+                                <span>⬇️</span> Download Results
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Loading Overlay -->
+        <div id="loading" class="loading-overlay" style="display: none;">
+            <div class="loading-content">
+                <div class="spinner"></div>
+                <p class="loading-text">Analyzing expression...</p>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="error-message" class="error-toast" style="display: none;"></div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

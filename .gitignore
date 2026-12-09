@@ -1,0 +1,44 @@
+# Python & IDE caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Datasets & extracted image/landmark caches (large binary data)
+raf_db/
+FED-RO_dataset/
+fedro/
+kaggle_upload/*.zip
+
+# Checkpoints, pretrained weights & media artifacts
+*.pth
+*.pt
+*.onnx
+*.ckpt
+*.mp4
+*.avi
+demo/temp_videos/
+
+# Ignore bulky scratch outputs, keeping only tracked benchmark JSON reports
+outputs/*
+!outputs/final_test_eval_A1_s42/
+outputs/final_test_eval_A1_s42/*
+!outputs/final_test_eval_A1_s42/*.json
+!outputs/final_test_eval_A1_s42_tta/
+outputs/final_test_eval_A1_s42_tta/*
+!outputs/final_test_eval_A1_s42_tta/*.json
+!outputs/final_test_eval_A5_s42/
+outputs/final_test_eval_A5_s42/*
+!outputs/final_test_eval_A5_s42/*.json
+!outputs/final_test_eval_A5_s42_tta/
+outputs/final_test_eval_A5_s42_tta/*
+!outputs/final_test_eval_A5_s42_tta/*.json
+
+# Ignore extra zips/weights placed under results/, keep all JSON metrics & histories
+results/**/*.pth
+results/**/*.pt
+results/**/*.zip

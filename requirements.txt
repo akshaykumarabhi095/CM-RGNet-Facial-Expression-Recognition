@@ -1,0 +1,21 @@
+# Core Training & Evaluation Runtime (Pure PyTorch, zero cv2/mediapipe/PyG dependencies)
+# Note: Install GPU PyTorch matching your CUDA toolkit from https://pytorch.org/get-started/locally/
+torch>=2.2.0
+torchvision>=0.17.0
+numpy>=1.26.0
+scikit-learn>=1.4.0
+pillow>=10.0.0
+pyyaml>=6.0.0
+tqdm>=4.66.0
+
+# Offline Dataset Alignment & Landmark Extraction (scripts/prepare_dataset.py, scripts/prepare_fedro.py)
+opencv-python>=4.9.0
+mediapipe>=0.10.14
+insightface>=1.0.0
+onnxruntime>=1.18.0
+
+# Interactive Web Demo (demo/app.py)
+fastapi>=0.115.0
+uvicorn>=0.30.0
+python-multipart>=0.0.12
+pydantic>=2.7.0

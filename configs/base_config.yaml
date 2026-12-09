@@ -1,0 +1,67 @@
+# CM-RGNet (Cross-Modal Region-Gated Network) Config
+# Architecture: FaRL (ViT-B/16, LAIONFace20M) + Anchor AU-GAT + GridSample Visual-Landmark Reliability Gate
+
+project:
+  name: "FaRL-CMRGNet"
+  version: "2.0.0"
+  seed: 42
+
+dataset:
+  root: "raf_db"
+  train_dir: "train_aligned"
+  test_dir: "test_aligned"
+  landmark_dir: "landmarks"
+  split_manifest: "dataset_split.json"
+  num_classes: 7
+  image_size: 224
+  landmark_cols: 6  # [x_img, y_img, x_bbox, y_bbox, z_norm, valid_flag]
+  class_names: ["Surprise", "Fear", "Disgust", "Happiness", "Sadness", "Anger", "Neutral"]
+  num_workers: 4
+
+preprocessing:
+  mediapipe_min_detection_confidence: 0.30
+  pad_rescue_px: 48
+
+model:
+  backbone_type: "farl_vit_b16"
+  backbone_weights: "FaRL-Base-Patch16-LAIONFace20M-ep64.pth"
+  unfreeze_last_n_blocks: 12
+  drop_path_rate: 0.12
+  use_lora: false
+  lora_rank: 8
+  proj_dim: 256
+  gat_hidden_dim: 128
+  gat_output_dim: 256
+  gat_num_heads: 4
+  gat_dropout: 0.20
+  num_landmarks: 68
+  regions: ["jaw", "brows", "eyes_nose", "mouth"]
+  detach_gate: true
+  use_cosine_classifier: true
+  cosine_tau_init: 16.0
+
+training:
+  # Stage 1: Frozen backbone reliability gate calibration on Kaggle T4
+  stage1_epochs: 12
+  stage1_batch_size: 64
+  stage1_lr: 3.0e-4
+  stage1_p_corrupt: 0.85
+  # Stage 2: End-to-end fine-tuning on Kaggle T4
+  stage2_epochs: 38
+  stage2_batch_size: 48
+  stage2_p_corrupt: 0.25
+  lr_backbone: 6.0e-5
+  backbone_layer_decay: 0.90
+  lr_new_modules: 3.0e-4
+  weight_decay: 0.05
+  ema_decay: 0.999
+  use_amp: true
+  grad_clip_norm: 1.0
+
+loss:
+  logit_adj_tau: 0.0
+  label_smoothing: 0.08
+  reliability_weight: 0.5
+  lm_aux_weight: 0.25
+  supcon_weight: 0.05
+  tau_err: 0.08
